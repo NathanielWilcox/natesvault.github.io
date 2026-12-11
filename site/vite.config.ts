@@ -21,7 +21,12 @@ export default defineConfig({
     coverage: {
       provider: 'v8',
       include: ['site/src/**/*.{ts,tsx}', 'apps/**/*.{js,ts,tsx}'],
-      exclude: ['site/src/main.tsx', 'site/src/test-setup.ts', 'site/src/**/*.test.{ts,tsx}'],
+      exclude: [
+        'site/src/main.tsx',
+        'site/src/test-setup.ts',
+        'site/src/**/*.test.{ts,tsx}',
+        'apps/**/.vite/**',
+      ],
       reportsDirectory: './site/coverage',
       reporter: ['text', 'html'],
       thresholds: {

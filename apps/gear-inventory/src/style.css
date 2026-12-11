@@ -114,4 +114,8 @@ button:focus-visible, input:focus-visible, select:focus-visible, a:focus-visible
   .gear-item-actions { align-self: center; }
   .gear-edit-form { grid-template-columns: 1fr 1fr; }
   .gear-edit-form input { grid-column: 1 / -1; }
+  .gear-mini-button { min-height: 36px; padding: 0 10px; }
+  .gear-filters button { min-height: 40px; }
+  .gear-add-panel input, .gear-add-panel select, .gear-suggestions textarea,
+  .gear-edit-form input, .gear-edit-form select { font-size: 16px; }
 }
