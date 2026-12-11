@@ -1,6 +1,6 @@
 {
   "schemaVersion": 1,
-  "generatedAt": "2026-12-11T20:57:48.340Z",
+  "generatedAt": "2026-12-11T21:20:58.004Z",
   "tools": [
     {
       "id": "spotify",
@@ -8,8 +8,9 @@
       "category": "music",
       "market": "US",
       "currency": "USD",
+      "pricingMethod": "scraped",
       "sourceUrl": "https://www.spotify.com/us/premium/",
-      "observedAt": "2026-12-11T20:57:48.340Z",
+      "observedAt": "2026-12-11T21:20:58.004Z",
       "plans": [
         {
           "id": "individual",
@@ -87,6 +88,369 @@
           ],
           "cons": [
             "Members must live at the same address"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "apple-music",
+      "name": "Apple Music",
+      "category": "music",
+      "market": "US",
+      "currency": "USD",
+      "pricingMethod": "manual",
+      "sourceUrl": "https://www.apple.com/apple-music/",
+      "observedAt": "2026-12-11T00:00:00.000Z",
+      "plans": [
+        {
+          "id": "individual",
+          "name": "Individual",
+          "price": {
+            "amountMinor": 1199,
+            "currency": "USD",
+            "billingIntervalMonths": 1,
+            "minimumCommitmentMonths": 1,
+            "introductoryOffer": {
+              "amountMinor": 0,
+              "billingIntervalMonths": 1,
+              "durationMonths": 3,
+              "eligibility": "New subscribers"
+            }
+          },
+          "pros": [
+            "Ad-free listening with Spatial Audio and lossless audio"
+          ],
+          "cons": [
+            "Covers one person"
+          ]
+        },
+        {
+          "id": "family",
+          "name": "Family",
+          "price": {
+            "amountMinor": 1999,
+            "currency": "USD",
+            "billingIntervalMonths": 1,
+            "minimumCommitmentMonths": 1,
+            "introductoryOffer": {
+              "amountMinor": 0,
+              "billingIntervalMonths": 1,
+              "durationMonths": 3,
+              "eligibility": "New subscribers"
+            }
+          },
+          "pros": [
+            "Share with up to five other people"
+          ],
+          "cons": [
+            "Costs more than the Individual plan"
+          ]
+        },
+        {
+          "id": "student",
+          "name": "Student",
+          "price": {
+            "amountMinor": 699,
+            "currency": "USD",
+            "billingIntervalMonths": 1,
+            "minimumCommitmentMonths": 1,
+            "introductoryOffer": {
+              "amountMinor": 0,
+              "billingIntervalMonths": 1,
+              "durationMonths": 1,
+              "eligibility": "New subscribers"
+            }
+          },
+          "pros": [
+            "Includes Apple TV at no extra cost"
+          ],
+          "cons": [
+            "Requires student verification"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "netflix",
+      "name": "Netflix",
+      "category": "streaming",
+      "market": "US",
+      "currency": "USD",
+      "pricingMethod": "manual",
+      "sourceUrl": "https://help.netflix.com/en/node/24926",
+      "observedAt": "2026-12-11T00:00:00.000Z",
+      "plans": [
+        {
+          "id": "standard-with-ads",
+          "name": "Standard with ads",
+          "price": {
+            "amountMinor": 899,
+            "currency": "USD",
+            "billingIntervalMonths": 1,
+            "minimumCommitmentMonths": 1
+          },
+          "pros": [
+            "1080p streaming on two devices"
+          ],
+          "cons": [
+            "Includes ads",
+            "Some titles are unavailable"
+          ]
+        },
+        {
+          "id": "standard",
+          "name": "Standard",
+          "price": {
+            "amountMinor": 1999,
+            "currency": "USD",
+            "billingIntervalMonths": 1,
+            "minimumCommitmentMonths": 1
+          },
+          "pros": [
+            "Ad-free 1080p streaming on two devices"
+          ],
+          "cons": [
+            "4K streaming is not included"
+          ]
+        },
+        {
+          "id": "premium",
+          "name": "Premium",
+          "price": {
+            "amountMinor": 2699,
+            "currency": "USD",
+            "billingIntervalMonths": 1,
+            "minimumCommitmentMonths": 1
+          },
+          "pros": [
+            "4K HDR streaming on up to four devices"
+          ],
+          "cons": [
+            "Highest-priced Netflix plan"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "hbo-max",
+      "name": "HBO Max",
+      "category": "streaming",
+      "market": "US",
+      "currency": "USD",
+      "pricingMethod": "manual",
+      "sourceUrl": "https://help.hbomax.com/us/Answer/Detail/000002547",
+      "observedAt": "2026-12-11T00:00:00.000Z",
+      "plans": [
+        {
+          "id": "basic-with-ads-monthly",
+          "name": "Basic with Ads (monthly)",
+          "price": {
+            "amountMinor": 1099,
+            "currency": "USD",
+            "billingIntervalMonths": 1,
+            "minimumCommitmentMonths": 1
+          },
+          "pros": [
+            "No annual upfront payment"
+          ],
+          "cons": [
+            "Costs more over a year than annual billing"
+          ]
+        },
+        {
+          "id": "basic-with-ads-annual",
+          "name": "Basic with Ads (annual)",
+          "price": {
+            "amountMinor": 10999,
+            "currency": "USD",
+            "billingIntervalMonths": 12,
+            "minimumCommitmentMonths": 12
+          },
+          "pros": [
+            "Saves 16% versus monthly billing"
+          ],
+          "cons": [
+            "Billed upfront for 12 months"
+          ]
+        },
+        {
+          "id": "standard-monthly",
+          "name": "Standard (monthly)",
+          "price": {
+            "amountMinor": 1849,
+            "currency": "USD",
+            "billingIntervalMonths": 1,
+            "minimumCommitmentMonths": 1
+          },
+          "pros": [
+            "No annual upfront payment"
+          ],
+          "cons": [
+            "Costs more over a year than annual billing"
+          ]
+        },
+        {
+          "id": "standard-annual",
+          "name": "Standard (annual)",
+          "price": {
+            "amountMinor": 18499,
+            "currency": "USD",
+            "billingIntervalMonths": 12,
+            "minimumCommitmentMonths": 12
+          },
+          "pros": [
+            "Saves 16% versus monthly billing"
+          ],
+          "cons": [
+            "Billed upfront for 12 months"
+          ]
+        },
+        {
+          "id": "premium-monthly",
+          "name": "Premium (monthly)",
+          "price": {
+            "amountMinor": 2299,
+            "currency": "USD",
+            "billingIntervalMonths": 1,
+            "minimumCommitmentMonths": 1
+          },
+          "pros": [
+            "No annual upfront payment"
+          ],
+          "cons": [
+            "Costs more over a year than annual billing"
+          ]
+        },
+        {
+          "id": "premium-annual",
+          "name": "Premium (annual)",
+          "price": {
+            "amountMinor": 22999,
+            "currency": "USD",
+            "billingIntervalMonths": 12,
+            "minimumCommitmentMonths": 12
+          },
+          "pros": [
+            "Saves 16% versus monthly billing"
+          ],
+          "cons": [
+            "Billed upfront for 12 months"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "disney-hulu",
+      "name": "Disney+ + Hulu",
+      "category": "streaming",
+      "market": "US",
+      "currency": "USD",
+      "pricingMethod": "manual",
+      "sourceUrl": "https://www.disneyplus.com/welcome",
+      "observedAt": "2026-12-11T00:00:00.000Z",
+      "plans": [
+        {
+          "id": "bundle-basic",
+          "name": "Bundle Basic (with ads)",
+          "price": {
+            "amountMinor": 1299,
+            "currency": "USD",
+            "billingIntervalMonths": 1,
+            "minimumCommitmentMonths": 1,
+            "introductoryOffer": {
+              "amountMinor": 1199,
+              "billingIntervalMonths": 1,
+              "durationMonths": 6
+            }
+          },
+          "includedServices": [
+            "Disney+",
+            "Hulu"
+          ],
+          "pros": [
+            "Includes both Disney+ and Hulu"
+          ],
+          "cons": [
+            "Ads appear in select live and linear content"
+          ]
+        },
+        {
+          "id": "bundle-premium",
+          "name": "Bundle Premium (no ads)",
+          "price": {
+            "amountMinor": 2199,
+            "currency": "USD",
+            "billingIntervalMonths": 1,
+            "minimumCommitmentMonths": 1,
+            "introductoryOffer": {
+              "amountMinor": 1999,
+              "billingIntervalMonths": 1,
+              "durationMonths": 6
+            }
+          },
+          "includedServices": [
+            "Disney+",
+            "Hulu"
+          ],
+          "pros": [
+            "Includes both Disney+ and Hulu"
+          ],
+          "cons": [
+            "Ads may appear in select live and linear content"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "disney-hulu-hbo-max",
+      "name": "Disney+ + Hulu + HBO Max",
+      "category": "streaming",
+      "market": "US",
+      "currency": "USD",
+      "pricingMethod": "manual",
+      "sourceUrl": "https://www.disneyplus.com/welcome",
+      "observedAt": "2026-12-11T00:00:00.000Z",
+      "plans": [
+        {
+          "id": "bundle-with-ads",
+          "name": "Bundle (with ads)",
+          "price": {
+            "amountMinor": 2199,
+            "currency": "USD",
+            "billingIntervalMonths": 1,
+            "minimumCommitmentMonths": 1
+          },
+          "includedServices": [
+            "Disney+",
+            "Hulu",
+            "HBO Max"
+          ],
+          "pros": [
+            "Combines three streaming services in one subscription"
+          ],
+          "cons": [
+            "Includes ads"
+          ]
+        },
+        {
+          "id": "bundle-no-ads",
+          "name": "Bundle (no ads)",
+          "price": {
+            "amountMinor": 3499,
+            "currency": "USD",
+            "billingIntervalMonths": 1,
+            "minimumCommitmentMonths": 1
+          },
+          "includedServices": [
+            "Disney+",
+            "Hulu",
+            "HBO Max"
+          ],
+          "pros": [
+            "Combines three streaming services in one subscription"
+          ],
+          "cons": [
+            "Costs more than the ad-supported bundle"
           ]
         }
       ]

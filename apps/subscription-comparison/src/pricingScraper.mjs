@@ -93,9 +93,26 @@ export function createSpotifyPricingSnapshot(html, observedAt = new Date().toISO
       category: 'music',
       market: 'US',
       currency: 'USD',
+      pricingMethod: 'scraped',
       sourceUrl,
       observedAt,
       plans: parseSpotifyPlanPrices(html),
     }],
+  }
+}
+
+export function mergePricingSnapshots(scrapedSnapshot, manualSnapshot) {
+  const toolsById = new Map(scrapedSnapshot.tools.map((tool) => [tool.id, tool]))
+
+  for (const tool of manualSnapshot.tools) {
+    if (toolsById.has(tool.id)) {
+      throw new Error(`Manual pricing snapshot duplicates tool id: ${tool.id}`)
+    }
+    toolsById.set(tool.id, tool)
+  }
+
+  return {
+    ...scrapedSnapshot,
+    tools: [...toolsById.values()],
   }
 }

@@ -1,5 +1,11 @@
 import { describe, expect, it } from 'vitest'
-import { createSpotifyPricingSnapshot, parseSpotifyPlanPrices } from '../../apps/subscription-comparison/src/pricingScraper.mjs'
+import manualSnapshot from '../../apps/subscription-comparison/src/manualPricingSnapshot.json'
+import { parsePricingSnapshot } from '../../apps/subscription-comparison/src/pricingModel'
+import {
+  createSpotifyPricingSnapshot,
+  mergePricingSnapshots,
+  parseSpotifyPlanPrices,
+} from '../../apps/subscription-comparison/src/pricingScraper.mjs'
 
 const pricingMarkup = `
   <h3>Individual</h3><p>$0 for 3 months</p><p>$12.99 / month after</p><hr>
@@ -54,9 +60,25 @@ describe('Spotify pricing scraper', () => {
         id: 'spotify',
         category: 'music',
         market: 'US',
+        pricingMethod: 'scraped',
         sourceUrl: 'https://www.spotify.com/us/premium/',
         observedAt: '2026-12-11T00:00:00.000Z',
       }],
     })
+  })
+
+  it('merges manual records without replacing or duplicating scraped records', () => {
+    const scraped = createSpotifyPricingSnapshot(pricingMarkup, '2026-12-11T00:00:00.000Z')
+    const manual = parsePricingSnapshot(manualSnapshot)
+    const combined = mergePricingSnapshots(scraped, manual)
+
+    expect(combined.generatedAt).toBe(scraped.generatedAt)
+    expect(combined.tools.map((tool) => tool.id)).toContain('spotify')
+    expect(combined.tools.map((tool) => tool.id)).toContain('netflix')
+    expect(combined.tools.find((tool) => tool.id === 'netflix')?.pricingMethod).toBe('manual')
+    expect(() => mergePricingSnapshots(scraped, {
+      ...manual,
+      tools: [...manual.tools, ...scraped.tools],
+    })).toThrow('Manual pricing snapshot duplicates tool id: spotify')
   })
 })
