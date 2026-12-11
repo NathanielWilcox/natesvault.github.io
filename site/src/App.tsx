@@ -1,4 +1,4 @@
-import { lazy, Suspense, useState } from 'react'
+import { lazy, Suspense, useState, type ReactNode } from 'react'
 import {
   HashRouter,
   Link,
@@ -9,9 +9,17 @@ import {
 } from 'react-router-dom'
 import './style.css'
 import { apps, type AppStatus, type VaultApp } from './apps.registry'
+import { sitePages, type VaultPage } from './pages.registry'
 
 const DocsPage = lazy(() => import('./DocsPage'))
-const HikingWeatherPage = lazy(() => import('./HikingWeatherPage'))
+const HikingWeatherPage = lazy(() => import('./pages/trail-weather/HikingWeatherPage'))
+const sitePageElements: Record<string, ReactNode> = {
+  'trail-weather': (
+    <Suspense fallback={<main className="page-shell"><p>Loading trail weather…</p></main>}>
+      <HikingWeatherPage />
+    </Suspense>
+  ),
+}
 
 function StatusBadge({ status }: { status: AppStatus }) {
   const label = status === 'in-progress' ? 'In progress' : status
@@ -29,9 +37,15 @@ function SiteHeader() {
         <NavLink className={({ isActive }) => `nav-link${isActive ? ' active' : ''}`} end to="/">
           Overview
         </NavLink>
-        <NavLink className={({ isActive }) => `nav-link${isActive ? ' active' : ''}`} to="/weather">
-          Trail weather
-        </NavLink>
+        {sitePages.map((page) => (
+          <NavLink
+            className={({ isActive }) => `nav-link${isActive ? ' active' : ''}`}
+            key={page.id}
+            to={page.path}
+          >
+            {page.name}
+          </NavLink>
+        ))}
         {apps.map((app) => (
           <NavLink
             className={({ isActive }) => `nav-link app-nav-link${isActive ? ' active' : ''}`}
@@ -68,6 +82,25 @@ function AppCard({ app }: { app: VaultApp }) {
   )
 }
 
+function SitePageCard({ page }: { page: VaultPage }) {
+  return (
+    <article className="app-card site-page-card">
+      <div className="card-heading">
+        <span className="app-icon" aria-hidden="true">{page.icon}</span>
+        <span className="site-page-label">Vault page</span>
+      </div>
+      <h3>{page.name}</h3>
+      <p className="card-description">{page.description}</p>
+      <div className="tag-list" aria-label="Tags">
+        {page.tags.map((tag) => <span className="tag" key={tag}>{tag}</span>)}
+      </div>
+      <div className="card-actions">
+        <Link className="button button-primary" to={page.path}>Open page</Link>
+      </div>
+    </article>
+  )
+}
+
 function HomePage() {
   return (
     <main className="page-shell">
@@ -81,9 +114,18 @@ function HomePage() {
         <p className="hosting-note">
           The Vault catalog links to static apps deployed separately from its interface.
         </p>
-        <Link className="button button-primary weather-home-link" to="/weather">
-          Explore PNW trail weather
-        </Link>
+      </section>
+      <section className="catalog-section" aria-labelledby="pages-heading">
+        <div className="section-heading">
+          <div>
+            <p className="eyebrow">BUILT INTO THE VAULT</p>
+            <h2 id="pages-heading">Site pages <span className="count">{sitePages.length}</span></h2>
+          </div>
+          <p>Explore focused tools and experiences hosted inside The Vault.</p>
+        </div>
+        <div className="app-grid">
+          {sitePages.map((page) => <SitePageCard key={page.id} page={page} />)}
+        </div>
       </section>
       <section className="catalog-section" aria-labelledby="catalog-heading">
         <div className="section-heading">
@@ -231,10 +273,13 @@ export function App() {
       <SiteHeader />
       <Routes>
         <Route path="/" element={<HomePage />} />
-        <Route
-          path="/weather"
-          element={<Suspense fallback={<main className="page-shell"><p>Loading trail weather…</p></main>}><HikingWeatherPage /></Suspense>}
-        />
+        {sitePages.map((page) => (
+          <Route
+            key={page.id}
+            path={page.path}
+            element={sitePageElements[page.id] ?? <NotFoundPage />}
+          />
+        ))}
         <Route path="/apps/:id" element={<AppDetailPage />} />
         <Route path="/apps/:id/docs" element={<Suspense fallback={<main className="page-shell"><p>Loading documentation…</p></main>}><DocsPage /></Suspense>} />
         <Route path="*" element={<NotFoundPage />} />

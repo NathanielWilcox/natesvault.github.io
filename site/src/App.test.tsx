@@ -1,7 +1,8 @@
-import { fireEvent, render, screen } from '@testing-library/react'
+import { fireEvent, render, screen, within } from '@testing-library/react'
 import { afterEach, describe, expect, it, vi } from 'vitest'
 import { App } from './App'
 import { apps } from './apps.registry'
+import { sitePages } from './pages.registry'
 
 function renderAt(path: string) {
   window.location.hash = `#${path}`
@@ -26,14 +27,27 @@ describe('Vault routes', () => {
     expect(screen.getByText(/Template\/example only — Starboard is not a real product/)).toBeInTheDocument()
   })
 
-  it('opens the trail-weather site page from the overview', async () => {
+  it('shows every site page as a home card and navigation link', () => {
+    renderAt('/')
+
+    expect(screen.getByRole('heading', { name: `Site pages ${sitePages.length}` })).toBeInTheDocument()
+    for (const page of sitePages) {
+      expect(screen.getByRole('heading', { name: page.name })).toBeInTheDocument()
+      expect(screen.getByRole('link', { name: 'Open page' })).toHaveAttribute('href', `#${page.path}`)
+      expect(screen.getByRole('link', { name: page.name })).toHaveAttribute('href', `#${page.path}`)
+    }
+  })
+
+  it('opens the trail-weather site page from its home card', async () => {
     vi.stubGlobal('fetch', vi.fn().mockResolvedValue({
       ok: false,
       status: 503,
     }))
     renderAt('/')
 
-    fireEvent.click(screen.getByRole('link', { name: 'Explore PNW trail weather' }))
+    const pageCard = screen.getByRole('heading', { name: sitePages[0].name }).closest('article')
+    if (!pageCard) throw new Error('Trail weather page card is missing')
+    fireEvent.click(within(pageCard).getByRole('link', { name: 'Open page' }))
 
     expect(await screen.findByRole('heading', { name: 'Plan for the trail, not just the forecast.' })).toBeInTheDocument()
   })

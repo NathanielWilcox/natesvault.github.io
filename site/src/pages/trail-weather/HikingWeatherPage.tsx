@@ -19,6 +19,7 @@ import {
   type TrailLocation,
 } from './weather'
 import { getWeatherTripPlan, type WeatherTripPlan } from './weatherTripPlanner'
+import './weather.css'
 
 type ForecastState =
   | { status: 'loading' }
