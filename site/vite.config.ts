@@ -41,13 +41,13 @@ export default defineConfig({
           lines: 80,
           statements: 80,
         },
-        'site/src/HikingWeatherPage.tsx': {
+        'site/src/pages/trail-weather/HikingWeatherPage.tsx': {
           branches: 75,
           functions: 80,
           lines: 80,
           statements: 80,
         },
-        'site/src/weatherTripPlanner.ts': {
+        'site/src/pages/trail-weather/weatherTripPlanner.ts': {
           branches: 75,
           functions: 80,
           lines: 80,

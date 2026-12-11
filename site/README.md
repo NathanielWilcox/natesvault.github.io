@@ -4,6 +4,11 @@ The Vault site is a static Vite, React, and TypeScript project catalog deployed
 to GitHub Pages. It includes the catalog, bundled app documentation, and the
 PNW hiking weather dashboard.
 
+Site-page metadata lives in `src/pages.registry.ts`. Home-page cards, navigation
+links, and route entries are generated from this registry. Each page's component,
+data, styles, and tests live under `src/pages/<domain>/`. When adding a page,
+add its lazy-loaded view to the site-page component map in `src/App.tsx` as well.
+
 ## Hiking weather dashboard
 
 Open `/#/weather` to view a five-day forecast for Rattlesnake Ledge, Mount Si,
@@ -27,5 +32,5 @@ npm run build
 npm run test:coverage
 ```
 
-Run these commands from the `site/` directory. The weather dashboard is
-code-split from the catalog and built into the same static site.
+Run these commands from the `site/` directory. Site pages are code-split from
+the catalog and built into the same static site.
