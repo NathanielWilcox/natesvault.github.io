@@ -19,6 +19,7 @@ import {
   type TrailLocation,
 } from './weather'
 import {
+  getCustomTrailLocationsStorage,
   readCustomTrailLocations,
   writeCustomTrailLocations,
 } from './customTrailLocations'
@@ -264,7 +265,12 @@ export default function HikingWeatherPage() {
   const [selectedTrailId, setSelectedTrailId] = useState(trailLocations[0].id)
   const [retryCount, setRetryCount] = useState(0)
   const [forecastState, setForecastState] = useState<ForecastState>({ status: 'loading' })
-  const [initialLocationsRead] = useState(() => readCustomTrailLocations(window.localStorage))
+  const [initialLocationsRead] = useState(() => {
+    const storageAccess = getCustomTrailLocationsStorage()
+    return storageAccess.ok
+      ? readCustomTrailLocations(storageAccess.storage)
+      : { ok: false as const, message: storageAccess.message }
+  })
   const [customLocations, setCustomLocations] = useState<TrailLocation[]>(
     () => initialLocationsRead.ok ? initialLocationsRead.locations : [],
   )
@@ -339,7 +345,10 @@ export default function HikingWeatherPage() {
     const nextLocations = [...customLocations, location]
     setCustomLocations(nextLocations)
     setSelectedTrailId(location.id)
-    const storageError = writeCustomTrailLocations(window.localStorage, nextLocations)
+    const storageAccess = getCustomTrailLocationsStorage()
+    const storageError = storageAccess.ok
+      ? writeCustomTrailLocations(storageAccess.storage, nextLocations)
+      : storageAccess.message
     setLocationStorageFeedback(storageError
       ? { kind: 'error', message: `Location added for this session but could not be saved: ${storageError}` }
       : { kind: 'success', message: 'Custom location saved on this device.' })

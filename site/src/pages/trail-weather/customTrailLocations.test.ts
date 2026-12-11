@@ -1,6 +1,7 @@
 import { describe, expect, it } from 'vitest'
 import {
   customTrailLocationsStorageKey,
+  getCustomTrailLocationsStorage,
   readCustomTrailLocations,
   writeCustomTrailLocations,
 } from './customTrailLocations'
@@ -45,5 +46,11 @@ describe('custom trail location storage', () => {
     expect(writeCustomTrailLocations({
       setItem: () => { throw new Error('Quota exceeded') },
     }, [customLocation])).toBe('Quota exceeded')
+  })
+
+  it('handles local storage access throwing before a storage object is returned', () => {
+    expect(getCustomTrailLocationsStorage(() => {
+      throw new Error('Storage access blocked')
+    })).toEqual({ ok: false, message: 'Storage access blocked' })
   })
 })

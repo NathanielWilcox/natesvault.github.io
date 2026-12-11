@@ -6,6 +6,11 @@ export type CustomTrailLocationsReadResult =
   | { ok: true; locations: TrailLocation[] }
   | { ok: false; message: string }
 
+type CustomTrailLocationsStorage = Pick<Storage, 'getItem' | 'setItem'>
+type StorageAccessResult =
+  | { ok: true; storage: CustomTrailLocationsStorage }
+  | { ok: false; message: string }
+
 function isRecord(value: unknown): value is Record<string, unknown> {
   return typeof value === 'object' && value !== null
 }
@@ -31,6 +36,16 @@ function isTrailLocation(value: unknown): value is TrailLocation {
 
 function getErrorMessage(error: unknown): string {
   return error instanceof Error ? error.message : 'Unknown storage error.'
+}
+
+export function getCustomTrailLocationsStorage(
+  getStorage: () => CustomTrailLocationsStorage = () => window.localStorage,
+): StorageAccessResult {
+  try {
+    return { ok: true, storage: getStorage() }
+  } catch (error) {
+    return { ok: false, message: getErrorMessage(error) }
+  }
 }
 
 export function readCustomTrailLocations(

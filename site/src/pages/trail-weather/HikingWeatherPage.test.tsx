@@ -125,6 +125,37 @@ describe('HikingWeatherPage', () => {
     expect(screen.getByText('North Bend, Washington')).toBeInTheDocument()
   })
 
+  it('keeps custom locations usable for the session when local storage access is blocked', async () => {
+    const fetchMock = installFetch(successfulResponse(), successfulResponse())
+    const storageDescriptor = Object.getOwnPropertyDescriptor(window, 'localStorage')
+    Object.defineProperty(window, 'localStorage', {
+      configurable: true,
+      get: () => { throw new Error('Storage access blocked') },
+    })
+
+    try {
+      render(<HikingWeatherPage />)
+      await screen.findByRole('heading', { name: 'Trail-area forecast' })
+
+      expect(screen.getByRole('alert')).toHaveTextContent(
+        'Saved locations could not be loaded: Storage access blocked',
+      )
+      fireEvent.change(screen.getByLabelText('Latitude'), { target: { value: '47.445' } })
+      fireEvent.change(screen.getByLabelText('Longitude'), { target: { value: '-121.567' } })
+      fireEvent.click(screen.getByRole('button', { name: 'Add location' }))
+
+      expect(await screen.findByRole('option', {
+        name: 'Custom location (47.4450, -121.5670)',
+      })).toBeInTheDocument()
+      expect(screen.getByText(
+        'Location added for this session but could not be saved: Storage access blocked',
+      )).toBeInTheDocument()
+      await waitFor(() => expect(fetchMock).toHaveBeenCalledTimes(2))
+    } finally {
+      if (storageDescriptor) Object.defineProperty(window, 'localStorage', storageDescriptor)
+    }
+  })
+
   it('rejects custom coordinates outside latitude and longitude ranges', async () => {
     const fetchMock = installFetch(successfulResponse())
     render(<HikingWeatherPage />)
