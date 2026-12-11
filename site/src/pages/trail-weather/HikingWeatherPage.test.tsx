@@ -1,6 +1,7 @@
 import { fireEvent, render, screen, waitFor } from '@testing-library/react'
 import { afterEach, describe, expect, it, vi } from 'vitest'
 import HikingWeatherPage from './HikingWeatherPage'
+import { customTrailLocationsStorageKey } from './customTrailLocations'
 
 const forecastPayload = {
   daily: {
@@ -34,6 +35,7 @@ function successfulResponse(payload: unknown = forecastPayload) {
 describe('HikingWeatherPage', () => {
   afterEach(() => {
     vi.unstubAllGlobals()
+    window.localStorage.removeItem(customTrailLocationsStorageKey)
   })
 
   it('loads the selected trail forecast and renders a visual outlook', async () => {
@@ -64,6 +66,110 @@ describe('HikingWeatherPage', () => {
 
     await waitFor(() => expect(fetchMock).toHaveBeenCalledTimes(2))
     expect(String(fetchMock.mock.calls[1][0])).toContain('latitude=47.4866')
+  })
+
+  it('adds and saves a custom location with optional names, then loads its forecast', async () => {
+    const fetchMock = installFetch(successfulResponse(), successfulResponse())
+    render(<HikingWeatherPage />)
+    await screen.findByRole('heading', { name: 'Trail-area forecast' })
+
+    fireEvent.change(screen.getByLabelText(/Location name/), { target: { value: 'Alpine Lakes' } })
+    fireEvent.change(screen.getByLabelText(/Trailhead name/), { target: { value: 'Snow Lake Trailhead' } })
+    fireEvent.change(screen.getByLabelText('Latitude'), { target: { value: '47.445' } })
+    fireEvent.change(screen.getByLabelText('Longitude'), { target: { value: '-121.567' } })
+    fireEvent.click(screen.getByRole('button', { name: 'Add location' }))
+
+    expect(await screen.findByRole('option', { name: 'Alpine Lakes — Snow Lake Trailhead' })).toBeInTheDocument()
+    expect(await screen.findByText('Custom location saved on this device.')).toBeInTheDocument()
+    await waitFor(() => expect(fetchMock).toHaveBeenCalledTimes(2))
+    expect(String(fetchMock.mock.calls[1][0])).toContain('latitude=47.445')
+    expect(String(fetchMock.mock.calls[1][0])).toContain('longitude=-121.567')
+    expect(JSON.parse(window.localStorage.getItem(customTrailLocationsStorageKey) ?? '[]')).toMatchObject([
+      {
+        name: 'Alpine Lakes',
+        trailheadName: 'Snow Lake Trailhead',
+        latitude: 47.445,
+        longitude: -121.567,
+      },
+    ])
+  })
+
+  it('uses coordinates as a label when optional location names are omitted', async () => {
+    installFetch(successfulResponse(), successfulResponse())
+    render(<HikingWeatherPage />)
+    await screen.findByRole('heading', { name: 'Trail-area forecast' })
+
+    fireEvent.change(screen.getByLabelText('Latitude'), { target: { value: '47.445' } })
+    fireEvent.change(screen.getByLabelText('Longitude'), { target: { value: '-121.567' } })
+    fireEvent.click(screen.getByRole('button', { name: 'Add location' }))
+
+    expect(await screen.findByRole('option', {
+      name: 'Custom location (47.4450, -121.5670)',
+    })).toBeInTheDocument()
+  })
+
+  it('loads saved custom locations on startup', async () => {
+    window.localStorage.setItem(customTrailLocationsStorageKey, JSON.stringify([{
+      id: 'custom-snow-lake',
+      name: 'Alpine Lakes',
+      trailheadName: 'Snow Lake Trailhead',
+      region: 'Coordinates: 47.445, -121.567',
+      latitude: 47.445,
+      longitude: -121.567,
+    }]))
+    installFetch(successfulResponse())
+
+    render(<HikingWeatherPage />)
+
+    expect(await screen.findByRole('option', { name: 'Alpine Lakes — Snow Lake Trailhead' })).toBeInTheDocument()
+    expect(screen.getByText('North Bend, Washington')).toBeInTheDocument()
+  })
+
+  it('keeps custom locations usable for the session when local storage access is blocked', async () => {
+    const fetchMock = installFetch(successfulResponse(), successfulResponse())
+    const storageDescriptor = Object.getOwnPropertyDescriptor(window, 'localStorage')
+    Object.defineProperty(window, 'localStorage', {
+      configurable: true,
+      get: () => { throw new Error('Storage access blocked') },
+    })
+
+    try {
+      render(<HikingWeatherPage />)
+      await screen.findByRole('heading', { name: 'Trail-area forecast' })
+
+      expect(screen.getByRole('alert')).toHaveTextContent(
+        'Saved locations could not be loaded: Storage access blocked',
+      )
+      fireEvent.change(screen.getByLabelText('Latitude'), { target: { value: '47.445' } })
+      fireEvent.change(screen.getByLabelText('Longitude'), { target: { value: '-121.567' } })
+      fireEvent.click(screen.getByRole('button', { name: 'Add location' }))
+
+      expect(await screen.findByRole('option', {
+        name: 'Custom location (47.4450, -121.5670)',
+      })).toBeInTheDocument()
+      expect(screen.getByText(
+        'Location added for this session but could not be saved: Storage access blocked',
+      )).toBeInTheDocument()
+      await waitFor(() => expect(fetchMock).toHaveBeenCalledTimes(2))
+    } finally {
+      if (storageDescriptor) Object.defineProperty(window, 'localStorage', storageDescriptor)
+    }
+  })
+
+  it('rejects custom coordinates outside latitude and longitude ranges', async () => {
+    const fetchMock = installFetch(successfulResponse())
+    render(<HikingWeatherPage />)
+    await screen.findByRole('heading', { name: 'Trail-area forecast' })
+
+    fireEvent.change(screen.getByLabelText('Latitude'), { target: { value: '91' } })
+    fireEvent.change(screen.getByLabelText('Longitude'), { target: { value: '-121' } })
+    fireEvent.submit(screen.getByRole('button', { name: 'Add location' }).closest('form')!)
+
+    expect(screen.getByRole('alert')).toHaveTextContent(
+      'Enter a latitude from -90 to 90 and a longitude from -180 to 180.',
+    )
+    expect(fetchMock).toHaveBeenCalledOnce()
+    expect(window.localStorage.getItem(customTrailLocationsStorageKey)).toBeNull()
   })
 
   it('shows API failures and retries when requested', async () => {

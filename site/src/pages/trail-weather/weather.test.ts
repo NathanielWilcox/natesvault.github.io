@@ -103,6 +103,7 @@ describe('weather helpers', () => {
         id: 'rattlesnake-ledge',
         name: 'Rattlesnake Ledge',
         region: 'North Bend, Washington',
+        trailheadName: 'Snow Lake Trailhead',
         latitude: 47.4339,
         longitude: -121.7693,
       }
@@ -119,6 +120,7 @@ describe('weather helpers', () => {
       expect(plan?.mode).toBe('browser-ai')
       expect(plan?.planningNotes[0]).toBe('Check the park notice before leaving.')
       expect(prompt.mock.calls[0][0]).toContain('"activity":"Day hike"')
+      expect(prompt.mock.calls[0][0]).toContain('Snow Lake Trailhead')
     })
 
     it('falls back for malformed browser AI output and always returns no plan for empty forecasts', async () => {

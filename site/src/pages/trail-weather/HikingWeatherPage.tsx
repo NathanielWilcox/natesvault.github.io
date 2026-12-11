@@ -1,4 +1,4 @@
-import { useEffect, useState } from 'react'
+import { useEffect, useMemo, useState, type FormEvent } from 'react'
 import {
   Bar,
   CartesianGrid,
@@ -18,6 +18,11 @@ import {
   type ForecastDay,
   type TrailLocation,
 } from './weather'
+import {
+  getCustomTrailLocationsStorage,
+  readCustomTrailLocations,
+  writeCustomTrailLocations,
+} from './customTrailLocations'
 import { getWeatherTripPlan, type WeatherTripPlan } from './weatherTripPlanner'
 import './weather.css'
 
@@ -25,6 +30,8 @@ type ForecastState =
   | { status: 'loading' }
   | { status: 'error'; message: string }
   | { status: 'success'; days: ForecastDay[] }
+
+type LocationStorageFeedback = { kind: 'success' | 'error'; message: string }
 
 function getErrorMessage(error: unknown): string {
   return error instanceof Error ? error.message : 'Unknown network error.'
@@ -42,7 +49,7 @@ function ForecastChart({ days }: { days: ForecastDay[] }) {
       role="img"
       aria-label="Five-day chart of high and low temperatures and precipitation chance"
     >
-      <ResponsiveContainer width="100%" height={320}>
+      <ResponsiveContainer width="100%" height="100%">
         <ComposedChart data={chartData} margin={{ top: 12, right: 12, bottom: 4, left: 0 }}>
           <CartesianGrid stroke="#2b313c" strokeDasharray="3 3" />
           <XAxis dataKey="label" stroke="#9aa3b2" tickLine={false} axisLine={false} />
@@ -258,7 +265,30 @@ export default function HikingWeatherPage() {
   const [selectedTrailId, setSelectedTrailId] = useState(trailLocations[0].id)
   const [retryCount, setRetryCount] = useState(0)
   const [forecastState, setForecastState] = useState<ForecastState>({ status: 'loading' })
-  const selectedTrail = trailLocations.find((trail) => trail.id === selectedTrailId) ?? trailLocations[0]
+  const [initialLocationsRead] = useState(() => {
+    const storageAccess = getCustomTrailLocationsStorage()
+    return storageAccess.ok
+      ? readCustomTrailLocations(storageAccess.storage)
+      : { ok: false as const, message: storageAccess.message }
+  })
+  const [customLocations, setCustomLocations] = useState<TrailLocation[]>(
+    () => initialLocationsRead.ok ? initialLocationsRead.locations : [],
+  )
+  const [locationStorageFeedback, setLocationStorageFeedback] = useState<LocationStorageFeedback | null>(
+    () => initialLocationsRead.ok
+      ? null
+      : { kind: 'error', message: `Saved locations could not be loaded: ${initialLocationsRead.message}` },
+  )
+  const [locationName, setLocationName] = useState('')
+  const [trailheadName, setTrailheadName] = useState('')
+  const [latitude, setLatitude] = useState('')
+  const [longitude, setLongitude] = useState('')
+  const [locationFormMessage, setLocationFormMessage] = useState('')
+  const availableLocations = useMemo(
+    () => [...trailLocations, ...customLocations],
+    [customLocations],
+  )
+  const selectedTrail = availableLocations.find((trail) => trail.id === selectedTrailId) ?? trailLocations[0]
 
   useEffect(() => {
     const controller = new AbortController()
@@ -283,14 +313,61 @@ export default function HikingWeatherPage() {
     setRetryCount((count) => count + 1)
   }
 
+  function addCustomLocation(event: FormEvent<HTMLFormElement>) {
+    event.preventDefault()
+    const parsedLatitude = Number(latitude)
+    const parsedLongitude = Number(longitude)
+    if (
+      !latitude.trim() ||
+      !longitude.trim() ||
+      !Number.isFinite(parsedLatitude) ||
+      !Number.isFinite(parsedLongitude) ||
+      parsedLatitude < -90 ||
+      parsedLatitude > 90 ||
+      parsedLongitude < -180 ||
+      parsedLongitude > 180
+    ) {
+      setLocationFormMessage('Enter a latitude from -90 to 90 and a longitude from -180 to 180.')
+      return
+    }
+
+    const cleanName = locationName.trim()
+    const cleanTrailheadName = trailheadName.trim()
+    const location: TrailLocation = {
+      id: crypto.randomUUID(),
+      name: cleanName || cleanTrailheadName ||
+        `Custom location (${parsedLatitude.toFixed(4)}, ${parsedLongitude.toFixed(4)})`,
+      region: `Coordinates: ${parsedLatitude}, ${parsedLongitude}`,
+      latitude: parsedLatitude,
+      longitude: parsedLongitude,
+      ...(cleanTrailheadName ? { trailheadName: cleanTrailheadName } : {}),
+    }
+    const nextLocations = [...customLocations, location]
+    setCustomLocations(nextLocations)
+    setSelectedTrailId(location.id)
+    const storageAccess = getCustomTrailLocationsStorage()
+    const storageError = storageAccess.ok
+      ? writeCustomTrailLocations(storageAccess.storage, nextLocations)
+      : storageAccess.message
+    setLocationStorageFeedback(storageError
+      ? { kind: 'error', message: `Location added for this session but could not be saved: ${storageError}` }
+      : { kind: 'success', message: 'Custom location saved on this device.' })
+    setLocationName('')
+    setTrailheadName('')
+    setLatitude('')
+    setLongitude('')
+    setLocationFormMessage('')
+  }
+
   return (
     <main className="page-shell weather-shell">
       <section className="weather-intro">
         <p className="eyebrow">NATE'S VAULT · FIELD CONDITIONS</p>
         <h1>Plan for the trail, not just the forecast.</h1>
         <p>
-          Compare the next five days around popular Pacific Northwest hikes.
-          Forecast data comes from Open-Meteo and updates when you choose a trail.
+          Compare five-day forecasts for popular Pacific Northwest hikes or add a custom
+          location with its coordinates. Forecast data comes from Open-Meteo and updates
+          when you choose a location.
         </p>
       </section>
 
@@ -302,12 +379,75 @@ export default function HikingWeatherPage() {
             value={selectedTrailId}
             onChange={(event) => setSelectedTrailId(event.target.value)}
           >
-            {trailLocations.map((trail) => (
-              <option key={trail.id} value={trail.id}>{trail.name}</option>
+            {availableLocations.map((trail) => (
+              <option key={trail.id} value={trail.id}>
+                {trail.trailheadName && trail.trailheadName !== trail.name
+                  ? `${trail.name} — ${trail.trailheadName}`
+                  : trail.name}
+              </option>
             ))}
           </select>
         </div>
         <p className="trail-region">{selectedTrail.region}</p>
+        <form className="custom-location-form" onSubmit={addCustomLocation}>
+          <h2>Add a custom location</h2>
+          <div className="custom-location-fields">
+            <label>
+              Location name <span>(optional)</span>
+              <input
+                autoComplete="off"
+                maxLength={80}
+                onChange={(event) => setLocationName(event.target.value)}
+                value={locationName}
+              />
+            </label>
+            <label>
+              Trailhead name <span>(optional)</span>
+              <input
+                autoComplete="off"
+                maxLength={80}
+                onChange={(event) => setTrailheadName(event.target.value)}
+                value={trailheadName}
+              />
+            </label>
+            <label>
+              Latitude
+              <input
+                inputMode="decimal"
+                max="90"
+                min="-90"
+                onChange={(event) => setLatitude(event.target.value)}
+                required
+                step="any"
+                type="number"
+                value={latitude}
+              />
+            </label>
+            <label>
+              Longitude
+              <input
+                inputMode="decimal"
+                max="180"
+                min="-180"
+                onChange={(event) => setLongitude(event.target.value)}
+                required
+                step="any"
+                type="number"
+                value={longitude}
+              />
+            </label>
+          </div>
+          <button className="button button-quiet" type="submit">Add location</button>
+          {locationFormMessage && <p className="location-form-message" role="alert">{locationFormMessage}</p>}
+          {locationStorageFeedback && (
+            <p
+              className={`location-storage-message${locationStorageFeedback.kind === 'error' ? ' is-error' : ''}`}
+              role={locationStorageFeedback.kind === 'error' ? 'alert' : 'status'}
+            >
+              {locationStorageFeedback.message}
+            </p>
+          )}
+        </form>
       </section>
 
       {forecastState.status === 'loading' && (

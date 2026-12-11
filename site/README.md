@@ -15,6 +15,10 @@ Open `/#/weather` to view a five-day forecast for Rattlesnake Ledge, Mount Si,
 or Paradise at Mount Rainier. The page requests public forecast data from
 Open-Meteo without API credentials.
 
+Add a custom forecast location with latitude and longitude, plus optional
+location and trailhead names. Custom locations are saved in the browser's
+local storage and remain available on this device.
+
 Forecasts describe nearby reference points, not exact trail conditions. If the
 weather service is unavailable, the page displays the error and a retry action.
 

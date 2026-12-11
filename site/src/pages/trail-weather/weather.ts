@@ -4,6 +4,7 @@ export interface TrailLocation {
   region: string
   latitude: number
   longitude: number
+  trailheadName?: string
 }
 
 export interface ForecastDay {

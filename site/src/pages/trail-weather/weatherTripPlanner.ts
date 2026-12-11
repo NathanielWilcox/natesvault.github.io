@@ -163,7 +163,9 @@ export async function getWeatherTripPlan(
       }))
       const response = await model.prompt(JSON.stringify({
         activity: activity.trim() || 'Day hike',
-        location: `${location.name}, ${location.region}`,
+        location: [location.name, location.trailheadName, location.region]
+          .filter((name, index, names) => name && names.indexOf(name) === index)
+          .join(', '),
         forecast: forecastSummary,
         baselineGear: fallback.gearSuggestions,
         request: 'Suggest up to six additional useful items and up to four concise planning notes.',
