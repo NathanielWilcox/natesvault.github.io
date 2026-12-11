@@ -97,4 +97,22 @@ describe('Field Kit inventory', () => {
     expect(screen.getByRole('alert')).toHaveTextContent('Changes could not be saved: Quota exceeded')
     expect(screen.getByText('Cook set')).toBeInTheDocument()
   })
+
+  it('shows deterministic packing suggestions and adds one to the inventory', async () => {
+    vi.stubGlobal('LanguageModel', undefined)
+    render(<GearInventoryApp />)
+
+    fireEvent.change(screen.getByLabelText('Trip or activity'), {
+      target: { value: 'Rainy Ren Faire camping weekend' },
+    })
+    fireEvent.click(screen.getByRole('button', { name: 'Suggest items' }))
+
+    expect(await screen.findByText(/Suggestions from the built-in fallback/)).toBeInTheDocument()
+    expect(screen.getByText('Rain jacket')).toBeInTheDocument()
+
+    const rainSuggestion = screen.getByText('Rain jacket').closest('li')
+    expect(rainSuggestion).not.toBeNull()
+    fireEvent.click(within(rainSuggestion as HTMLElement).getByRole('button', { name: 'Add' }))
+    expect(screen.getAllByText('Rain jacket').length).toBeGreaterThan(0)
+  })
 })

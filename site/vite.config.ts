@@ -47,7 +47,19 @@ export default defineConfig({
           lines: 80,
           statements: 80,
         },
+        'site/src/weatherTripPlanner.ts': {
+          branches: 75,
+          functions: 80,
+          lines: 80,
+          statements: 80,
+        },
         'apps/gear-inventory/src/App.tsx': {
+          branches: 75,
+          functions: 80,
+          lines: 80,
+          statements: 80,
+        },
+        'apps/gear-inventory/src/packingSuggestions.ts': {
           branches: 75,
           functions: 80,
           lines: 80,

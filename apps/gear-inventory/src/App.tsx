@@ -5,6 +5,7 @@ import {
   writeGearItems,
   type GearItem,
 } from './storage'
+import { getPackingSuggestions, type PackingSuggestion } from './packingSuggestions'
 
 const categories = ['Camping', 'Ren Faire', 'Kitchen', 'Other']
 type ItemFilter = 'all' | 'to-pack' | 'packed'
@@ -26,6 +27,10 @@ export default function App() {
   const [editingName, setEditingName] = useState('')
   const [editingCategory, setEditingCategory] = useState(categories[0])
   const [formMessage, setFormMessage] = useState('')
+  const [tripDescription, setTripDescription] = useState('')
+  const [suggestions, setSuggestions] = useState<PackingSuggestion[]>([])
+  const [suggestionMode, setSuggestionMode] = useState<'browser-ai' | 'fallback' | null>(null)
+  const [suggestionStatus, setSuggestionStatus] = useState('')
 
   const packedCount = items.filter((item) => item.packed).length
   const visibleItems = useMemo(
@@ -114,6 +119,27 @@ export default function App() {
     setStorageFeedback({ kind: 'success', message: 'Saved data cleared. Your new list will save on this device.' })
   }
 
+  async function suggestPackingItems() {
+    setSuggestionStatus('Checking packing suggestions…')
+    const result = await getPackingSuggestions(items, tripDescription)
+    setSuggestions(result.suggestions)
+    setSuggestionMode(result.mode)
+    setSuggestionStatus(result.mode === 'browser-ai'
+      ? 'Suggestions from your browser’s on-device AI.'
+      : 'Suggestions from the built-in fallback. No AI connection is needed.')
+  }
+
+  function addSuggestedItem(suggestion: PackingSuggestion) {
+    if (items.some((item) => item.name.trim().toLowerCase() === suggestion.name.toLowerCase())) {
+      return
+    }
+
+    commitItems([
+      ...items,
+      { id: crypto.randomUUID(), name: suggestion.name, category: suggestion.category, packed: false },
+    ])
+  }
+
   const emptyMessage = itemFilter === 'packed'
     ? 'Nothing is packed yet. Check an item off when it is ready.'
     : itemFilter === 'to-pack'
@@ -188,6 +214,53 @@ export default function App() {
             <button className="gear-button gear-button-primary" type="submit">Add to inventory</button>
           </form>
           <p className="gear-privacy-note">Your list stays in this browser. No account or network connection needed.</p>
+          <section className="gear-suggestions" aria-labelledby="suggestions-heading">
+            <p className="gear-eyebrow">OPTIONAL AI</p>
+            <h3 id="suggestions-heading">Plan a trip</h3>
+            <label htmlFor="trip-description">Trip or activity</label>
+            <textarea
+              id="trip-description"
+              maxLength={300}
+              onChange={(event) => setTripDescription(event.target.value)}
+              placeholder="Rainy camping weekend, a cold hike, Ren Faire…"
+              rows={3}
+              value={tripDescription}
+            />
+            <button
+              className="gear-button gear-button-quiet"
+              disabled={suggestionStatus === 'Checking packing suggestions…'}
+              onClick={suggestPackingItems}
+              type="button"
+            >
+              {suggestionStatus === 'Checking packing suggestions…' ? 'Checking…' : 'Suggest items'}
+            </button>
+            {suggestionStatus && <p className="gear-suggestion-status" role="status">{suggestionStatus}</p>}
+            {suggestions.length > 0 && (
+              <ul className="gear-suggestion-list">
+                {suggestions.map((suggestion) => (
+                  <li key={suggestion.name}>
+                    <div>
+                      <strong>{suggestion.name}</strong>
+                      <span>{suggestion.category}</span>
+                      <p>{suggestion.reason}</p>
+                    </div>
+                    <button
+                      className="gear-mini-button"
+                      onClick={() => addSuggestedItem(suggestion)}
+                      type="button"
+                    >
+                      Add
+                    </button>
+                  </li>
+                ))}
+              </ul>
+            )}
+            {suggestionMode && (
+              <p className="gear-privacy-note">
+                Browser AI can run without sending this inventory to an online service. AI availability depends on the browser.
+              </p>
+            )}
+          </section>
         </section>
 
         <section className="gear-list-panel" aria-labelledby="inventory-heading">

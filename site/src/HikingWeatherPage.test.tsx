@@ -96,4 +96,80 @@ describe('HikingWeatherPage', () => {
 
     expect(await screen.findByRole('alert')).toHaveTextContent('Unknown network error.')
   })
+
+  it('builds a deterministic trip plan with a relative best day and weather gear', async () => {
+    vi.stubGlobal('LanguageModel', undefined)
+    installFetch(successfulResponse())
+    render(<HikingWeatherPage />)
+    await screen.findByRole('heading', { name: 'Trail-area forecast' })
+
+    fireEvent.change(screen.getByLabelText('What are you planning?'), {
+      target: { value: 'Overnight hike with a dog' },
+    })
+    fireEvent.click(screen.getByRole('button', { name: 'Build a trip plan' }))
+
+    expect(await screen.findByText(/Using built-in trip guidance/)).toBeInTheDocument()
+    expect(screen.getByRole('heading', { name: 'Best relative forecast day' })).toBeInTheDocument()
+    expect(screen.getByText('Waterproof rain shell')).toBeInTheDocument()
+    expect(screen.getByText('Leash and waste bags')).toBeInTheDocument()
+    expect(screen.getByText('Tent and sleeping system')).toBeInTheDocument()
+    expect(screen.getByText(/not a safety assessment or a trail-condition report/)).toBeInTheDocument()
+  })
+
+  it('adds on-device AI trip advice without changing the deterministic best day', async () => {
+    const prompt = vi.fn().mockResolvedValue(JSON.stringify({
+      gearSuggestions: ['Water filter'],
+      planningNotes: ['Check the overnight low before departure.'],
+    }))
+    const destroy = vi.fn()
+    vi.stubGlobal('LanguageModel', {
+      availability: vi.fn().mockResolvedValue('available'),
+      create: vi.fn().mockResolvedValue({ prompt, destroy }),
+    })
+    installFetch(successfulResponse())
+    render(<HikingWeatherPage />)
+    await screen.findByRole('heading', { name: 'Trail-area forecast' })
+
+    fireEvent.change(screen.getByLabelText('What are you planning?'), {
+      target: { value: 'Overnight hiking trip' },
+    })
+    fireEvent.click(screen.getByRole('button', { name: 'Build a trip plan' }))
+
+    expect(await screen.findByText(/Personalized with your browser’s on-device AI/)).toBeInTheDocument()
+    expect(screen.getByText('Water filter')).toBeInTheDocument()
+    expect(screen.getByText('Check the overnight low before departure.')).toBeInTheDocument()
+    expect(prompt).toHaveBeenCalledOnce()
+    expect(prompt.mock.calls[0][0]).toContain('Rattlesnake Ledge')
+    expect(destroy).toHaveBeenCalledOnce()
+  })
+
+  it('falls back to the built-in trip plan if the on-device model fails', async () => {
+    vi.stubGlobal('LanguageModel', {
+      availability: vi.fn().mockResolvedValue('available'),
+      create: vi.fn().mockRejectedValue(new Error('model unavailable')),
+    })
+    installFetch(successfulResponse())
+    render(<HikingWeatherPage />)
+    await screen.findByRole('heading', { name: 'Trail-area forecast' })
+
+    fireEvent.click(screen.getByRole('button', { name: 'Build a trip plan' }))
+
+    expect(await screen.findByText(/Using built-in trip guidance/)).toBeInTheDocument()
+    expect(screen.getByText('Navigation and an offline map')).toBeInTheDocument()
+  })
+
+  it('hides an old trip plan when the activity changes', async () => {
+    vi.stubGlobal('LanguageModel', undefined)
+    installFetch(successfulResponse())
+    render(<HikingWeatherPage />)
+    await screen.findByRole('heading', { name: 'Trail-area forecast' })
+
+    const activityInput = screen.getByLabelText('What are you planning?')
+    fireEvent.change(activityInput, { target: { value: 'Overnight hike' } })
+    fireEvent.click(screen.getByRole('button', { name: 'Build a trip plan' }))
+    expect(await screen.findByText(/Using built-in trip guidance/)).toBeInTheDocument()
+
+    fireEvent.change(activityInput, { target: { value: 'Easy day walk' } })
+    expect(screen.queryByText(/Using built-in trip guidance/)).not.toBeInTheDocument()
+  })
 })

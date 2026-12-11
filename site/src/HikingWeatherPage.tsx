@@ -16,7 +16,9 @@ import {
   getWeatherDescription,
   trailLocations,
   type ForecastDay,
+  type TrailLocation,
 } from './weather'
+import { getWeatherTripPlan, type WeatherTripPlan } from './weatherTripPlanner'
 
 type ForecastState =
   | { status: 'loading' }
@@ -98,7 +100,128 @@ function ForecastChart({ days }: { days: ForecastDay[] }) {
   )
 }
 
-function ForecastResults({ days }: { days: ForecastDay[] }) {
+type TripPlanState =
+  | { status: 'idle' }
+  | { status: 'loading'; contextKey: string }
+  | { status: 'success'; contextKey: string; plan: WeatherTripPlan }
+  | { status: 'error'; contextKey: string; message: string }
+
+function TripPlanner({
+  days,
+  location,
+}: {
+  days: ForecastDay[]
+  location: TrailLocation
+}) {
+  const [activity, setActivity] = useState('')
+  const [planState, setPlanState] = useState<TripPlanState>({ status: 'idle' })
+  const contextKey = JSON.stringify([
+    location.id,
+    activity.trim(),
+    days.map((day) => [day.date, day.high, day.low, day.precipitation, day.weatherCode]),
+  ])
+  const visibleState = planState.status !== 'idle' && planState.contextKey === contextKey
+
+  async function createPlan() {
+    setPlanState({ status: 'loading', contextKey })
+    try {
+      const plan = await getWeatherTripPlan(days, activity, location)
+      if (!plan) {
+        setPlanState({
+          status: 'error',
+          contextKey,
+          message: 'A trip plan could not be created from this forecast.',
+        })
+        return
+      }
+      setPlanState({ status: 'success', contextKey, plan })
+    } catch (error) {
+      const message = error instanceof Error ? error.message : 'Unknown trip-planning error.'
+      setPlanState({ status: 'error', contextKey, message })
+    }
+  }
+
+  const selectedDay = planState.status === 'success' && visibleState
+    ? planState.plan.bestDay
+    : undefined
+
+  return (
+    <section className="trip-planner" aria-labelledby="trip-planner-heading">
+      <div className="trip-planner-heading">
+        <div>
+          <p className="eyebrow">OPTIONAL AI · LOCAL-FIRST</p>
+          <h2 id="trip-planner-heading">Plan your trip</h2>
+        </div>
+        <p>Get a relative best-day pick and a weather-aware packing list.</p>
+      </div>
+      <label htmlFor="trip-activity">What are you planning?</label>
+      <textarea
+        id="trip-activity"
+        maxLength={300}
+        onChange={(event) => setActivity(event.target.value)}
+        placeholder="Day hike with a dog, rainy overnight trip, family outing…"
+        rows={3}
+        value={activity}
+      />
+      <button
+        className="button button-primary"
+        disabled={visibleState && planState.status === 'loading'}
+        onClick={createPlan}
+        type="button"
+      >
+        {visibleState && planState.status === 'loading' ? 'Planning…' : 'Build a trip plan'}
+      </button>
+      {visibleState && planState.status === 'loading' && (
+        <p className="trip-planner-status" role="status">Building suggestions from this forecast…</p>
+      )}
+      {visibleState && planState.status === 'error' && (
+        <p className="trip-planner-status trip-planner-error" role="alert">{planState.message}</p>
+      )}
+      {visibleState && planState.status === 'success' && (
+        <div className="trip-plan-result" aria-live="polite">
+          <p className="trip-plan-mode">
+            {planState.plan.mode === 'browser-ai'
+              ? 'Personalized with your browser’s on-device AI.'
+              : 'Using built-in trip guidance. No AI model or network connection is needed.'}
+          </p>
+          <section aria-labelledby="best-day-heading">
+            <h3 id="best-day-heading">Best relative forecast day</h3>
+            <p className="trip-best-day">
+              {selectedDay ? formatForecastDate(selectedDay.date) : ''}
+              <span>{selectedDay ? getWeatherDescription(selectedDay.weatherCode) : ''}</span>
+            </p>
+            {selectedDay && (
+              <p className="trip-best-day-detail">
+                High {Math.round(selectedDay.high)}° · low {Math.round(selectedDay.low)}° ·
+                {' '}{Math.round(selectedDay.precipitation)}% precipitation chance
+              </p>
+            )}
+          </section>
+          <section aria-labelledby="gear-suggestions-heading">
+            <h3 id="gear-suggestions-heading">Suggested items</h3>
+            <ul className="trip-gear-list">
+              {planState.plan.gearSuggestions.map((suggestion) => (
+                <li key={suggestion}>{suggestion}</li>
+              ))}
+            </ul>
+          </section>
+          <section aria-labelledby="trip-notes-heading">
+            <h3 id="trip-notes-heading">Planning notes</h3>
+            <ul className="trip-notes-list">
+              {planState.plan.planningNotes.map((note) => <li key={note}>{note}</li>)}
+            </ul>
+          </section>
+        </div>
+      )}
+      <p className="trip-planner-disclaimer">
+        The best-day pick compares only this forecast. It is not a safety assessment or a trail-condition report.
+        Confirm current conditions and official alerts before you go.
+      </p>
+    </section>
+  )
+}
+
+function ForecastResults({ days, location }: { days: ForecastDay[]; location: TrailLocation }) {
   return (
     <section className="forecast-results" aria-labelledby="forecast-heading">
       <div className="forecast-heading">
@@ -125,6 +248,7 @@ function ForecastResults({ days }: { days: ForecastDay[] }) {
       <p className="weather-disclaimer">
         Forecasts describe nearby reference points, not exact trail conditions. Mountain weather can change quickly.
       </p>
+      <TripPlanner days={days} location={location} />
     </section>
   )
 }
@@ -198,7 +322,9 @@ export default function HikingWeatherPage() {
           </button>
         </div>
       )}
-      {forecastState.status === 'success' && <ForecastResults days={forecastState.days} />}
+      {forecastState.status === 'success' && (
+        <ForecastResults days={forecastState.days} location={selectedTrail} />
+      )}
     </main>
   )
 }
