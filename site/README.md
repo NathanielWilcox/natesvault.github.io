@@ -13,6 +13,11 @@ Open-Meteo without API credentials.
 Forecasts describe nearby reference points, not exact trail conditions. If the
 weather service is unavailable, the page displays the error and a retry action.
 
+The optional trip planner compares the forecast days, suggests weather-aware
+gear, and adds activity-specific notes. It uses browser-native on-device AI
+when available; deterministic local guidance remains available without AI. It
+does not send trip details to a remote AI provider or guarantee trail safety.
+
 ## Development
 
 ```sh

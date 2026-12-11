@@ -122,6 +122,27 @@ h1, h2, h3, h4, h5, h6 { font-family: 'Space Grotesk', sans-serif; }
 .weather-disclaimer { margin: 18px 0 0; color: var(--muted); font-size: 11px; line-height: 1.6; }
 .weather-message { margin: 25px 0; padding: 19px; color: #c5cbd5; background: var(--surface); border: 1px solid var(--line); border-radius: 9px; font-size: 13px; }
 .weather-error { border-color: #704949; }
+.trip-planner { margin-top: 25px; padding: clamp(17px, 3vw, 26px); background: #20252e; border: 1px solid #394451; border-radius: 10px; }
+.trip-planner-heading { display: flex; align-items: end; justify-content: space-between; gap: 16px; margin-bottom: 18px; }
+.trip-planner-heading .eyebrow { margin-bottom: 7px; }
+.trip-planner-heading h2 { margin: 0; font-size: 21px; }
+.trip-planner-heading > p { max-width: 260px; margin: 0; color: var(--muted); font-size: 11px; line-height: 1.5; }
+.trip-planner > label { display: block; margin-bottom: 7px; color: #b6bdc9; font: 10px 'DM Mono', monospace; }
+.trip-planner textarea { display: block; width: min(100%, 560px); margin-bottom: 12px; padding: 10px 11px; color: #e6e9ef; background: #11151b; border: 1px solid #3a424e; border-radius: 7px; font: 12px/1.6 'DM Sans', sans-serif; resize: vertical; }
+.trip-planner textarea:focus-visible { outline: 2px solid var(--accent); outline-offset: 3px; }
+.trip-planner .button:disabled { opacity: .7; cursor: wait; }
+.trip-planner-status { margin: 12px 0 0; color: var(--muted); font-size: 11px; }
+.trip-planner-error { color: #f0b5a4; }
+.trip-plan-result { display: grid; gap: 17px; margin-top: 20px; padding-top: 17px; border-top: 1px solid var(--line); }
+.trip-plan-mode { margin: 0; color: #c4ee8a; font: 10px 'DM Mono', monospace; }
+.trip-plan-result h3 { margin: 0 0 8px; font-size: 14px; }
+.trip-best-day { display: flex; align-items: baseline; gap: 10px; margin: 0; color: #eff4e8; font: 600 19px 'Space Grotesk', sans-serif; }
+.trip-best-day span { color: var(--muted); font: 11px 'DM Sans', sans-serif; }
+.trip-best-day-detail { margin: 5px 0 0; color: var(--muted); font-size: 11px; }
+.trip-gear-list { display: flex; flex-wrap: wrap; gap: 7px; margin: 0; padding: 0; list-style: none; }
+.trip-gear-list li { padding: 6px 9px; color: #c9d4e0; background: #181d25; border: 1px solid #343e4a; border-radius: 5px; font-size: 10px; }
+.trip-notes-list { display: grid; gap: 6px; margin: 0; padding-left: 18px; color: #b6bdc9; font-size: 11px; line-height: 1.6; }
+.trip-planner-disclaimer { margin: 17px 0 0; color: #8d98a7; font-size: 10px; line-height: 1.6; }
 .weather-error p { margin: 0 0 13px; }
 
 .catalog-section { padding: 46px 0 82px; }
@@ -226,6 +247,8 @@ h1, h2, h3, h4, h5, h6 { font-family: 'Space Grotesk', sans-serif; }
   .trail-region { margin-top: 12px; }
   .forecast-heading { display: block; }
   .forecast-heading > p { margin-top: 8px; }
+  .trip-planner-heading { display: block; }
+  .trip-planner-heading > p { margin-top: 8px; }
   .forecast-chart { height: 270px; margin-top: 13px; }
   .forecast-days { grid-template-columns: repeat(auto-fit, minmax(120px, 1fr)); }
   .section-heading { display: block; }

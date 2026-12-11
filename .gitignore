@@ -3,6 +3,7 @@ site/dist/
 site/coverage/
 node_modules/
 coverage/
+.vite/
 
 # Editor and OS files
 .DS_Store
