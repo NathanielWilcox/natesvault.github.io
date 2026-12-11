@@ -33,6 +33,16 @@ jobs:
       - name: Build site
         run: npm run build
         working-directory: site
+      - name: Build Field Kit app
+        run: |
+          node node_modules/vite/bin/vite.js build ../apps/gear-inventory \
+            --config vite.config.ts \
+            --base=/natesvault.github.io/gear-inventory/ \
+            --outDir ../../site/dist/gear-inventory \
+            --emptyOutDir
+          test -f dist/gear-inventory/index.html
+          grep -q '/natesvault.github.io/gear-inventory/assets/' dist/gear-inventory/index.html
+        working-directory: site
       - name: Verify project-page asset paths
         run: |
           grep -q 'src="./assets/' site/dist/index.html

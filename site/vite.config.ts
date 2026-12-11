@@ -1,7 +1,14 @@
 import { defineConfig } from 'vitest/config'
+import { fileURLToPath } from 'node:url'
 
 export default defineConfig({
   base: './',
+  resolve: {
+    alias: {
+      react: fileURLToPath(new URL('./node_modules/react', import.meta.url)),
+      'react-dom': fileURLToPath(new URL('./node_modules/react-dom', import.meta.url)),
+    },
+  },
   server: {
     fs: {
       allow: ['..'],
@@ -29,6 +36,18 @@ export default defineConfig({
           statements: 80,
         },
         'site/src/DocsPage.tsx': {
+          branches: 75,
+          functions: 80,
+          lines: 80,
+          statements: 80,
+        },
+        'site/src/HikingWeatherPage.tsx': {
+          branches: 75,
+          functions: 80,
+          lines: 80,
+          statements: 80,
+        },
+        'apps/gear-inventory/src/App.tsx': {
           branches: 75,
           functions: 80,
           lines: 80,
