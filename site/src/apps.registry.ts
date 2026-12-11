@@ -60,4 +60,19 @@ export const apps: VaultApp[] = [
       'node site/node_modules/vite/bin/vite.js apps/gear-inventory --config site/vite.config.ts --host 127.0.0.1',
     ],
   },
+  {
+    id: 'subscription-comparison',
+    name: 'Subscription Scout',
+    description: 'Compare subscription pricing across AI, photo, music, streaming, and gaming tools.',
+    icon: '🔎',
+    status: 'in-progress',
+    tags: ['subscriptions', 'pricing', 'AI', 'photo', 'music', 'streaming', 'gaming'],
+    repoPath: 'apps/subscription-comparison',
+    docsPath: 'apps/subscription-comparison/README.md',
+    techStack: ['React', 'TypeScript', 'Vite', 'Static pricing snapshots'],
+    localRun: [
+      'npm ci --prefix site',
+      'node site/node_modules/vite/bin/vite.js apps/subscription-comparison --config site/vite.config.ts --host 127.0.0.1',
+    ],
+  },
 ]
