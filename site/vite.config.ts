@@ -20,7 +20,7 @@ export default defineConfig({
     setupFiles: ['./site/src/test-setup.ts'],
     coverage: {
       provider: 'v8',
-      include: ['site/src/**/*.{ts,tsx}', 'apps/**/*.{js,ts,tsx}'],
+      include: ['site/src/**/*.{ts,tsx}', 'apps/**/*.{js,mjs,ts,tsx}'],
       exclude: [
         'site/src/main.tsx',
         'site/src/test-setup.ts',
@@ -65,6 +65,12 @@ export default defineConfig({
           statements: 80,
         },
         'apps/gear-inventory/src/packingSuggestions.ts': {
+          branches: 75,
+          functions: 80,
+          lines: 80,
+          statements: 80,
+        },
+        'apps/subscription-comparison/src/App.tsx': {
           branches: 75,
           functions: 80,
           lines: 80,

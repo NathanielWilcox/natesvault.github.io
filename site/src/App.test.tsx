@@ -22,6 +22,8 @@ describe('Vault routes', () => {
       expect(screen.getByRole('heading', { name: app.name })).toBeInTheDocument()
       const statusLabel = app.status === 'in-progress' ? 'In progress' : app.status
       expect(screen.getAllByText(statusLabel).length).toBeGreaterThan(0)
+      expect(within(screen.getByRole('navigation', { name: 'Main navigation' }))
+        .getByRole('link', { name: new RegExp(app.name) })).toHaveAttribute('href', `#/apps/${app.id}`)
     }
 
     expect(screen.getByText(/Template\/example only — Starboard is not a real product/)).toBeInTheDocument()

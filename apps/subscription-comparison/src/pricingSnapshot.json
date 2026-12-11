@@ -1,0 +1,95 @@
+{
+  "schemaVersion": 1,
+  "generatedAt": "2026-12-11T20:57:48.340Z",
+  "tools": [
+    {
+      "id": "spotify",
+      "name": "Spotify",
+      "category": "music",
+      "market": "US",
+      "currency": "USD",
+      "sourceUrl": "https://www.spotify.com/us/premium/",
+      "observedAt": "2026-12-11T20:57:48.340Z",
+      "plans": [
+        {
+          "id": "individual",
+          "name": "Individual",
+          "price": {
+            "amountMinor": 1299,
+            "currency": "USD",
+            "billingIntervalMonths": 1,
+            "minimumCommitmentMonths": 1,
+            "introductoryOffer": {
+              "amountMinor": 0,
+              "billingIntervalMonths": 1,
+              "durationMonths": 3
+            }
+          },
+          "pros": [
+            "One Premium account",
+            "No household or student eligibility requirement"
+          ],
+          "cons": [
+            "Covers only one person"
+          ]
+        },
+        {
+          "id": "student",
+          "name": "Student",
+          "price": {
+            "amountMinor": 699,
+            "currency": "USD",
+            "billingIntervalMonths": 1,
+            "minimumCommitmentMonths": 1,
+            "introductoryOffer": {
+              "amountMinor": 0,
+              "billingIntervalMonths": 1,
+              "durationMonths": 1
+            }
+          },
+          "pros": [
+            "Lowest monthly rate",
+            "Hulu access included"
+          ],
+          "cons": [
+            "Requires verification at an eligible school",
+            "Offer availability can change"
+          ]
+        },
+        {
+          "id": "duo",
+          "name": "Duo",
+          "price": {
+            "amountMinor": 1899,
+            "currency": "USD",
+            "billingIntervalMonths": 1,
+            "minimumCommitmentMonths": 1
+          },
+          "pros": [
+            "Two Premium accounts under one plan"
+          ],
+          "cons": [
+            "Both members must live at the same address"
+          ]
+        },
+        {
+          "id": "family",
+          "name": "Family",
+          "price": {
+            "amountMinor": 2199,
+            "currency": "USD",
+            "billingIntervalMonths": 1,
+            "minimumCommitmentMonths": 1
+          },
+          "pros": [
+            "Up to six Premium accounts",
+            "Parental controls"
+          ],
+          "cons": [
+            "Members must live at the same address"
+          ]
+        }
+      ]
+    }
+  ]
+}
