@@ -26,6 +26,18 @@ describe('Vault routes', () => {
     expect(screen.getByText(/Template\/example only — Starboard is not a real product/)).toBeInTheDocument()
   })
 
+  it('opens the trail-weather site page from the overview', async () => {
+    vi.stubGlobal('fetch', vi.fn().mockResolvedValue({
+      ok: false,
+      status: 503,
+    }))
+    renderAt('/')
+
+    fireEvent.click(screen.getByRole('link', { name: 'Explore PNW trail weather' }))
+
+    expect(await screen.findByRole('heading', { name: 'Plan for the trail, not just the forecast.' })).toBeInTheDocument()
+  })
+
   it.each(apps)('renders the $name detail page from its registry entry', (app) => {
     renderAt(`/apps/${app.id}`)
 

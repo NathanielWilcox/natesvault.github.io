@@ -11,6 +11,7 @@ import './style.css'
 import { apps, type AppStatus, type VaultApp } from './apps.registry'
 
 const DocsPage = lazy(() => import('./DocsPage'))
+const HikingWeatherPage = lazy(() => import('./HikingWeatherPage'))
 
 function StatusBadge({ status }: { status: AppStatus }) {
   const label = status === 'in-progress' ? 'In progress' : status
@@ -27,6 +28,9 @@ function SiteHeader() {
       <nav className="main-nav" aria-label="Main navigation">
         <NavLink className={({ isActive }) => `nav-link${isActive ? ' active' : ''}`} end to="/">
           Overview
+        </NavLink>
+        <NavLink className={({ isActive }) => `nav-link${isActive ? ' active' : ''}`} to="/weather">
+          Trail weather
         </NavLink>
         {apps.map((app) => (
           <NavLink
@@ -77,6 +81,9 @@ function HomePage() {
         <p className="hosting-note">
           The Vault catalog links to static apps deployed separately from its interface.
         </p>
+        <Link className="button button-primary weather-home-link" to="/weather">
+          Explore PNW trail weather
+        </Link>
       </section>
       <section className="catalog-section" aria-labelledby="catalog-heading">
         <div className="section-heading">
@@ -224,6 +231,10 @@ export function App() {
       <SiteHeader />
       <Routes>
         <Route path="/" element={<HomePage />} />
+        <Route
+          path="/weather"
+          element={<Suspense fallback={<main className="page-shell"><p>Loading trail weather…</p></main>}><HikingWeatherPage /></Suspense>}
+        />
         <Route path="/apps/:id" element={<AppDetailPage />} />
         <Route path="/apps/:id/docs" element={<Suspense fallback={<main className="page-shell"><p>Loading documentation…</p></main>}><DocsPage /></Suspense>} />
         <Route path="*" element={<NotFoundPage />} />

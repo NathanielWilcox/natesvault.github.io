@@ -45,4 +45,19 @@ export const apps: VaultApp[] = [
     techStack: ['TypeScript', 'Vite'],
     localRun: [],
   },
+  {
+    id: 'gear-inventory',
+    name: 'Field Kit',
+    description: 'A local-first packing list for camping gear and Ren Faire essentials.',
+    icon: '🎒',
+    status: 'in-progress',
+    tags: ['frontend', 'crud', 'inventory', 'local-first'],
+    repoPath: 'apps/gear-inventory',
+    docsPath: 'apps/gear-inventory/README.md',
+    techStack: ['React', 'TypeScript', 'Vite', 'Local Storage'],
+    localRun: [
+      'npm ci --prefix site',
+      'node site/node_modules/vite/bin/vite.js apps/gear-inventory --config site/vite.config.ts --host 127.0.0.1',
+    ],
+  },
 ]
