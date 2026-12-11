@@ -24,6 +24,12 @@ function formatPrice(amountMinor: number, currency: string) {
   return new Intl.NumberFormat('en-US', { style: 'currency', currency }).format(amountMinor / 100)
 }
 
+function formatBillingInterval(months: number) {
+  if (months === 1) return '/ month'
+  if (months === 12) return '/ year'
+  return `/ ${months} months`
+}
+
 function PlanCard({ tool, plan }: { tool: SubscriptionTool; plan: SubscriptionPlan }) {
   const firstMonth = calculatePlanCost(plan.price, 1)
   const firstYear = calculatePlanCost(plan.price, 12)
@@ -38,7 +44,7 @@ function PlanCard({ tool, plan }: { tool: SubscriptionTool; plan: SubscriptionPl
         </div>
         <p className="recurring-price">
           <strong>{formatPrice(plan.price.amountMinor, plan.price.currency)}</strong>
-          <span>/ month</span>
+          <span>{formatBillingInterval(plan.price.billingIntervalMonths)}</span>
         </p>
       </div>
       {plan.price.introductoryOffer && (
@@ -46,7 +52,14 @@ function PlanCard({ tool, plan }: { tool: SubscriptionTool; plan: SubscriptionPl
           Intro price: {formatPrice(plan.price.introductoryOffer.amountMinor, plan.price.currency)}
           {' '}for {plan.price.introductoryOffer.durationMonths}
           {' '}{plan.price.introductoryOffer.durationMonths === 1 ? 'month' : 'months'}
+          {plan.price.introductoryOffer.eligibility && ` (${plan.price.introductoryOffer.eligibility})`}
         </p>
+      )}
+      {plan.price.billingIntervalMonths > 1 && (
+        <p className="commitment-note">Annual amount is charged upfront.</p>
+      )}
+      {plan.includedServices && plan.includedServices.length > 0 && (
+        <p className="services-note">Includes: {plan.includedServices.join(', ')}</p>
       )}
       <dl className="cost-breakdown" aria-label={`${plan.name} estimated costs`}>
         <div>
@@ -104,7 +117,8 @@ function ToolCard({ tool, queryWords }: { tool: SubscriptionTool; queryWords: st
       </header>
       <p className="snapshot-note">
         Pricing checked {new Date(tool.observedAt).toLocaleDateString('en-US', { timeZone: 'UTC' })}.
-        Vendor prices and offers can change.
+        {' '}{tool.pricingMethod === 'scraped' ? 'Scraped from' : 'Manually verified against'} the official pricing page.
+        {' '}Vendor prices and offers can change.
       </p>
       <div className="plan-grid">
         {plans.map((plan) => <PlanCard key={plan.id} tool={tool} plan={plan} />)}
@@ -136,7 +150,7 @@ export default function App() {
           <span className="scout-mark" aria-hidden="true">S</span>
           <span>Subscription Scout</span>
         </a>
-        <span className="market-badge">VERIFIED SNAPSHOTS <span aria-hidden="true">·</span> US / USD</span>
+        <span className="market-badge">HYBRID SNAPSHOTS <span aria-hidden="true">·</span> US / USD</span>
       </header>
 
       <section className="hero-panel" aria-labelledby="page-title">
@@ -170,7 +184,7 @@ export default function App() {
             <p className="eyebrow">BROWSE THE CATALOG</p>
             <h2 id="catalog-title">Subscription plans</h2>
           </div>
-          <p>{visibleTools.length} verified {visibleTools.length === 1 ? 'tool' : 'tools'}</p>
+          <p>{visibleTools.length} pricing {visibleTools.length === 1 ? 'option' : 'options'}</p>
         </div>
         <div className="category-list" aria-label="Filter by category">
           {categoryOptions.map((option) => (
@@ -195,7 +209,7 @@ export default function App() {
             <span className="empty-icon" aria-hidden="true">⌕</span>
             <h2>{normalizedQuery ? `No verified price for “${query.trim()}” yet` : 'No verified pricing in this category yet'}</h2>
             <p>
-              Search currently covers Spotify’s official U.S. plans. Other tools appear after a reliable official price source is available.
+              Prices stay out of the catalog until a reliable official source can verify them.
             </p>
             <button className="primary-button" onClick={showAvailablePricing} type="button">
               Show available pricing
@@ -205,7 +219,7 @@ export default function App() {
       </section>
 
       <footer className="scout-footer">
-        <p>Prices are captured at build time from official vendor pages.</p>
+        <p>Prices come from official pages and may be scraped or manually verified.</p>
         <p>Snapshot generated {new Date(snapshot.generatedAt).toLocaleDateString('en-US', { timeZone: 'UTC' })}.</p>
       </footer>
     </main>

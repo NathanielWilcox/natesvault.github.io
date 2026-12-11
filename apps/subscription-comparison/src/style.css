@@ -275,13 +275,15 @@ input:focus-visible {
 }
 
 .snapshot-note,
-.commitment-note {
+.commitment-note,
+.services-note {
   color: #737990;
   font-size: 0.79rem;
   line-height: 1.5;
 }
 
-.snapshot-note {
+.snapshot-note,
+.services-note {
   margin: 12px 0 20px;
 }
 

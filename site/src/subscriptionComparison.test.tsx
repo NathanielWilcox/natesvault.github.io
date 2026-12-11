@@ -8,10 +8,11 @@ describe('Subscription Scout', () => {
 
     expect(screen.getByRole('heading', { name: 'Subscription plans' })).toBeInTheDocument()
     expect(screen.getByRole('heading', { name: 'Spotify' })).toBeInTheDocument()
-    expect(screen.getByRole('heading', { name: 'Individual' })).toBeInTheDocument()
-    expect(screen.getAllByText('First month')).toHaveLength(4)
-    expect(screen.getAllByText('First year')).toHaveLength(4)
-    expect(screen.getAllByText('Three years')).toHaveLength(4)
+    const spotify = screen.getByRole('article', { name: /Spotify/ })
+    expect(within(spotify).getByRole('heading', { name: 'Individual' })).toBeInTheDocument()
+    expect(within(spotify).getAllByText('First month')).toHaveLength(4)
+    expect(within(spotify).getAllByText('First year')).toHaveLength(4)
+    expect(within(spotify).getAllByText('Three years')).toHaveLength(4)
     expect(screen.getByText('Intro price: $0.00 for 3 months')).toBeInTheDocument()
     expect(screen.getByText('$116.91')).toBeInTheDocument()
     expect(screen.getByRole('region', { name: 'Duo advantages' })).toHaveTextContent(
@@ -31,12 +32,16 @@ describe('Subscription Scout', () => {
     expect(screen.queryByRole('heading', { name: 'Individual' })).not.toBeInTheDocument()
 
     fireEvent.change(search, { target: { value: 'Netflix' } })
-    expect(screen.getByRole('heading', { name: 'No verified price for “Netflix” yet' })).toBeInTheDocument()
+    expect(screen.getByRole('heading', { name: 'Netflix' })).toBeInTheDocument()
+    expect(screen.getByRole('heading', { name: 'Standard with ads' })).toBeInTheDocument()
+
+    fireEvent.change(search, { target: { value: 'Photoshop' } })
+    expect(screen.getByRole('heading', { name: 'No verified price for “Photoshop” yet' })).toBeInTheDocument()
     fireEvent.click(screen.getByRole('button', { name: 'Show available pricing' }))
     expect(screen.getByRole('heading', { name: 'Spotify' })).toBeInTheDocument()
   })
 
-  it('filters categories and explains when no provider has verified pricing', () => {
+  it('filters categories and shows manual pricing for bundles', () => {
     render(<App />)
 
     fireEvent.click(screen.getByRole('button', { name: 'AI tools' }))
@@ -45,8 +50,29 @@ describe('Subscription Scout', () => {
 
     fireEvent.click(screen.getByRole('button', { name: 'Music' }))
     expect(screen.getByRole('heading', { name: 'Spotify' })).toBeInTheDocument()
+    expect(screen.getByRole('heading', { name: 'Apple Music' })).toBeInTheDocument()
     expect(within(screen.getByRole('article', { name: /Spotify/ })).getByRole('link', {
       name: /Official pricing/,
     })).toHaveAttribute('href', 'https://www.spotify.com/us/premium/')
+    expect(within(screen.getByRole('article', { name: /Apple Music/ })).getByText(/Manually verified/))
+      .toBeInTheDocument()
+
+    fireEvent.click(screen.getByRole('button', { name: 'Streaming' }))
+    fireEvent.change(screen.getByRole('searchbox', { name: 'Search a tool or plan' }), {
+      target: { value: 'Disney+ Hulu HBO Max' },
+    })
+    expect(screen.getAllByText('Includes: Disney+, Hulu, HBO Max')).toHaveLength(2)
+  })
+
+  it('labels annual prices and shows the annual upfront cost', () => {
+    render(<App />)
+    fireEvent.change(screen.getByRole('searchbox', { name: 'Search a tool or plan' }), {
+      target: { value: 'HBO Max Basic with Ads annual' },
+    })
+
+    const annualPlan = screen.getByRole('article', { name: /Basic with Ads \(annual\)/ })
+    expect(within(annualPlan).getByText('/ year')).toBeInTheDocument()
+    expect(within(annualPlan).getByText('Annual amount is charged upfront.')).toBeInTheDocument()
+    expect(within(annualPlan).getByText('Saves 16% versus monthly billing')).toBeInTheDocument()
   })
 })

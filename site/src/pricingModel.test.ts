@@ -10,11 +10,23 @@ import {
 describe('subscription pricing model', () => {
   it('validates generated snapshots and rejects unsupported shapes', () => {
     expect(isPricingSnapshot(snapshotData)).toBe(true)
-    expect(parsePricingSnapshot(snapshotData).tools[0]?.name).toBe('Spotify')
+    const snapshot = parsePricingSnapshot(snapshotData)
+    expect(snapshot.tools[0]?.name).toBe('Spotify')
+    expect(snapshot.tools[0]?.pricingMethod).toBe('scraped')
+    expect(snapshot.tools.find((tool) => tool.id === 'netflix')?.pricingMethod).toBe('manual')
     expect(isPricingSnapshot({ schemaVersion: 2, generatedAt: '', tools: [] })).toBe(false)
     expect(() => parsePricingSnapshot({ schemaVersion: 2 })).toThrow(
       'Pricing snapshot has an unsupported or invalid structure.',
     )
+  })
+
+  it('keeps bundled services attached to their separately priced offers', () => {
+    const bundle = parsePricingSnapshot(snapshotData).tools
+      .find((tool) => tool.id === 'disney-hulu-hbo-max')
+      ?.plans.find((plan) => plan.id === 'bundle-no-ads')
+
+    expect(bundle?.includedServices).toEqual(['Disney+', 'Hulu', 'HBO Max'])
+    expect(bundle?.price.amountMinor).toBe(3499)
   })
 
   it('includes introductory offers in short- and long-term totals', () => {

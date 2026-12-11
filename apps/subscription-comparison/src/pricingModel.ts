@@ -1,4 +1,5 @@
 export type PricingCategory = 'ai' | 'photo' | 'music' | 'streaming' | 'gaming'
+export type PricingMethod = 'scraped' | 'manual'
 
 export interface IntroductoryOffer {
   amountMinor: number
@@ -20,6 +21,7 @@ export interface SubscriptionPlan {
   id: string
   name: string
   price: PlanPrice
+  includedServices?: string[]
   pros?: string[]
   cons?: string[]
 }
@@ -30,6 +32,7 @@ export interface SubscriptionTool {
   category: PricingCategory
   market: string
   currency: string
+  pricingMethod: PricingMethod
   sourceUrl: string
   observedAt: string
   plans: SubscriptionPlan[]
@@ -63,6 +66,10 @@ function isPricingCategory(value: unknown): value is PricingCategory {
   return pricingCategories.some((category) => category === value)
 }
 
+function isPricingMethod(value: unknown): value is PricingMethod {
+  return value === 'scraped' || value === 'manual'
+}
+
 function isPlanPrice(value: unknown): value is PlanPrice {
   if (!isRecord(value)
     || !isNonNegativeInteger(value.amountMinor)
@@ -88,6 +95,7 @@ function isPlan(value: unknown): value is SubscriptionPlan {
     && typeof value.id === 'string'
     && typeof value.name === 'string'
     && isPlanPrice(value.price)
+    && (value.includedServices === undefined || isStringArray(value.includedServices))
     && (value.pros === undefined || isStringArray(value.pros))
     && (value.cons === undefined || isStringArray(value.cons))
 }
@@ -99,6 +107,7 @@ function isTool(value: unknown): value is SubscriptionTool {
     && isPricingCategory(value.category)
     && typeof value.market === 'string'
     && typeof value.currency === 'string'
+    && isPricingMethod(value.pricingMethod)
     && typeof value.sourceUrl === 'string'
     && typeof value.observedAt === 'string'
     && Array.isArray(value.plans)
